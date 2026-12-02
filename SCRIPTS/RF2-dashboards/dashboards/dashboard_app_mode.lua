@@ -69,7 +69,7 @@ end
 local function buildDuplicateSet()
     local seen    = {}
     local dup_set = {}
-    for i = 0, 40 do
+    for i = 0, 59 do
         local s = model.getSensor(i)
         if s ~= nil then
             local name = s.name
