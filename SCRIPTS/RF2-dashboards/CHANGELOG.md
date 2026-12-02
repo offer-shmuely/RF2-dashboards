@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## next
 
+### Fixed
+- Sensor diagnostics: sensors located beyond slot 30 in the TX telemetry list were wrongly reported as missing; all 60 sensor slots are now checked
+
 ## [2.2.22] - 2026-12
 
 ### Fixed

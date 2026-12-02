@@ -197,7 +197,7 @@ function M.getSensorInfoByName(sensorName)
     sensorName = string.gsub(sensorName, "-", "")
     sensorName = string.gsub(sensorName, "+", "")
     local sensors = {}
-    for i=0, 30, 1 do
+    for i=0, 59, 1 do
         local s1 = {}
         local s2 = model.getSensor(i)
         if s2 ~= nil then
