@@ -42,8 +42,8 @@ M.init = function(wgt, dev_n, elem_list)
     for i, elem in pairs(elem_list) do
         local txt = elem.ftxt()
         local ts_w2, ts_h2, v_offset = tools.lcdSizeTextFixed(txt, default_font_size)
-        values_elements_array[#values_elements_array+1] = {name="|", value_func=separator_txt, x=0, width=separator_width()}
-        values_elements_array[#values_elements_array+1] = {name=elem.name, value_func=elem.ftxt, x=0, width=0, color=elem.color, sensor=elem.sensor}
+        values_elements_array[#values_elements_array+1] = {name="|", value_func=separator_txt, x=0, dx=0, width=separator_width()}
+        values_elements_array[#values_elements_array+1] = {name=elem.name, value_func=elem.ftxt, x=0, dx=0, width=0, color=elem.color, sensor=elem.sensor}
     end
 end
 
@@ -129,6 +129,8 @@ M.build_ui = function(parentBox, wgt)
 
     local bStatusBarValuesArea = bStatusBar:box({x=0, y=0, w=LCD_W-dev_w-5, h=sb_h})
 
+    M.streach()
+
     local last_x = 0
     for i, elem in pairs(values_elements_array) do
 
@@ -184,7 +186,6 @@ M.build_ui = function(parentBox, wgt)
         -- })
     end
 
-    M.streach()
 end
 
 M.refresh = function()

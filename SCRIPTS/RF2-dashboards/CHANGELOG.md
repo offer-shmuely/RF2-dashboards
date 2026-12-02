@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## next
 
+## [2.2.22] - 2026-12
+
+### Fixed
+- Status bar: elements are now stretched before the UI is built, so items are positioned correctly
+- Status bar: elements now initialize `dx=0`, so the x offset is never nil before the first stretch
+
 ## [2.2.21] - 2026-09
 
 ### Added
-- Fancy dashboard: new sensor cards status area on mk3 (cards that turn orange/red on warning/alert)
+- Fancy dashboard: new sensor cards status area on mk3 & tx15 (cards that turn orange/red on warning/alert)
 - ESC temp and min cell voltage in the Fancy status bar/area
 
 ### Changed
