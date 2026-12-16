@@ -39,8 +39,8 @@ local function create(zone, options)
     return wgt
 end
 
-local function update(wgt, options) return wgt._tool.update(wgt, options) end
-local function background(wgt)      return wgt._tool.background(wgt)      end
-local function refresh(wgt)         return wgt._tool.refresh(wgt)         end
+local function update(wgt, options)             return wgt._tool.update(wgt, options)           end
+local function background(wgt)                  return wgt._tool.background(wgt)                end
+local function refresh(wgt, event, touchState)  return wgt._tool.refresh(wgt, event, touchState)end
 
 return {name=app_name, options=tool_opt.options, translate=tool_opt.translate, create=create, update=update, refresh=refresh, background=background, useLvgl=is_valid_ver}

@@ -85,6 +85,22 @@ sensorTable = {
         },
     },
 
+    -- RX battery (LiPo pack powering the receiver)
+    rx_battery = {
+        name = "rx_battery",
+        sourceId = "RxBt",
+        lastValue = NAN_VAL,
+        lastValueMin = NAN_VAL,
+        update_sim = function(sensor)
+            if sensor.lastValueMin == NAN_VAL then
+                sensor.lastValueMin = 7.4
+            end
+        end,
+        sim = {
+            getValue = function() return 7.8 end,
+        },
+    },
+
     -- RxVoltage
     vbec = {
         name = "vbec",
@@ -473,7 +489,8 @@ function M.armingToolsIsArmRequested()
     local flags  = M.value(sensorTable.armdisableflags)
     -- local is_arm_requested1 = bit32.band(flags, 0x2000000)
     -- log("is_arm_requested1: %s  (raw val: 0x%X)", is_arm_requested1, flags)
-    local is_arm_requested2 = bit32.band(flags, bit32.lshift(1, 25)) ~= 0
+    -- ARM_SWITCH is bit 25 on older RF firmware; newer firmware added OVERRIDE at bit 25 and moved ARM_SWITCH to bit 26
+    local is_arm_requested2 = bit32.band(flags, bit32.lshift(3, 25)) ~= 0
     -- log("is_arm_requested2: %s  (raw val: 0x%X)", is_arm_requested2, flags)
     return is_arm_requested2
 end

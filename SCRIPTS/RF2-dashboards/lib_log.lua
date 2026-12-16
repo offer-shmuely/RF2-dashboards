@@ -11,7 +11,7 @@ M.script_dir = script_dir
 
 local function is_simulator()
     local _, rv = getVersion()
-    return string.sub(rv, -5) == "-simu"
+    return string.sub(rv, -4) == "simu"
 end
 
 local log = {

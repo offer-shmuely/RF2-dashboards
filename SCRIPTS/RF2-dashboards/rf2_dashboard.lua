@@ -14,7 +14,7 @@
 ---- #########################################################################
 
 local app_name = "RF2-dashboards"
-local app_ver = "2.2.22"
+local app_ver = "2.2.23"
 
 local baseDir = "/SCRIPTS/RF2-dashboards"
 local inSimu = string.sub(select(2, getVersion()), -4) == "simu"
@@ -41,6 +41,7 @@ local dashboard_styles = {
 local default_dashboard_style = dashboard_styles[1]
 local dashboard_file_name = default_dashboard_style
 local curr_dashboard = nil
+local curr_dashboard_file = nil
 
 local dashboard_post_styles = {
     [1] = "dashboard_debug.lua", -- placeholder, same as flight dashboard
@@ -166,6 +167,7 @@ local function formatTime(wgt, t1)
 end
 
 local function build_ui(wgt, file_name)
+    curr_dashboard_file = file_name
     curr_dashboard = assert(loadScript(baseDir .. "/dashboards/" .. file_name, "btd")(m_log.info, app_name, baseDir, wgt.tools, wgt.statusbar, inSimu))
     if curr_dashboard == nil then
         log("failed to load dashboard file: %s", file_name)
@@ -334,6 +336,22 @@ local function updateCapa(wgt)
     end
 end
 
+local function updateRxBattery(wgt)
+    local v = wgt.tlmEngine.value(wgt.tlmEngine.sensorTable.rx_battery)
+    local cells = wgt.tools.calcCellCount(v)
+    local vcel = v / cells
+
+    local color = (vcel < VCEL_LOW_THRESHOLD) and RED or lvgl2.RGB(0x00963A) --GREEN
+    if color ~= wgt.values.rx_batt_color then
+        log("rx_batt color change: v=%s cells=%s vcel=%s red=%s", v, cells, vcel, color == RED)
+    end
+
+    wgt.values.rx_batt         = v
+    wgt.values.rx_batt_min     = wgt.tlmEngine.valueMin(wgt.tlmEngine.sensorTable.rx_battery)
+    wgt.values.rx_batt_percent = wgt.tools.getCellPercent(vcel)
+    wgt.values.rx_batt_color   = color
+end
+
 local function updateBecVoltage(wgt)
     wgt.values.vbec     = wgt.tlmEngine.value(wgt.tlmEngine.sensorTable.vbec)
     wgt.values.vbec_min = wgt.tlmEngine.valueMin(wgt.tlmEngine.sensorTable.vbec)
@@ -440,6 +458,10 @@ end
 
 local function update(wgt, options)
     log("update")
+    -- the firmware passes 0 for an option not saved in the model, use orange in that case
+    if wgt.options.textColor == 0 then
+        wgt.options.textColor = ORANGE
+    end
     wgt.app_ver = app_ver
     wgt.dbg_layout_enabled = false
     wgt.dbgx = 100
@@ -466,6 +488,9 @@ local function update(wgt, options)
         vbec = -1,
         vbec_min = -1,
         vbec_percent = -1,
+        rx_batt = -1,
+        rx_batt_min = -1,
+        rx_batt_percent = -1,
         -- vbec_min_percent = -1,
         curr = 0,
         curr_max = 0,
@@ -582,6 +607,7 @@ local function background(wgt)
     updateCurr(wgt)
     updateCapa(wgt)
     updateBecVoltage(wgt)
+    updateRxBattery(wgt)
     updateThr(wgt)
     updateTemperature(wgt)
     updateImage(wgt)

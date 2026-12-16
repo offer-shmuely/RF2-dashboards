@@ -5,10 +5,16 @@ All notable changes to RF2-dashboard will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## next
+## [2.2.23] - 2026-12
+
+### Added
+- Nitro dashboard: RX battery now uses the `RxBt` telemetry sensor, with low-battery red fill and status-bar alerts
 
 ### Fixed
-- Sensor diagnostics: sensors located beyond slot 30 in the TX telemetry list were wrongly reported as missing; all 60 sensor slots are now checked
+- Arm disable reason panel not shown on newer Rotorflight firmware (arm switch flag moved from bit 25 to bit 26)
+- Capacity audio: announcements (90%, 80%, ...) are re-armed when a new battery is connected without restarting the transmitter
+- Sensor Diagnostics: "Run Tests" no longer hits the CPU limit (model sensors are scanned once per run instead of once per sensor)
+- Unsaved widget text-color option now defaults to orange instead of zero
 
 ## [2.2.22] - 2026-12
 

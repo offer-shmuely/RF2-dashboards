@@ -65,8 +65,8 @@ local function buildSensorList(wgt)
 end
 
 ---------------------------------------------------------------------------------------------------
--- build a set of sensor names that appear more than once in the model
-local function buildDuplicateSet()
+-- one pass over model sensors: returns set of existing names and set of duplicated names
+local function scanModelSensors()
     local seen    = {}
     local dup_set = {}
     for i = 0, 59 do
@@ -80,7 +80,7 @@ local function buildDuplicateSet()
             end
         end
     end
-    return dup_set
+    return seen, dup_set
 end
 
 local RF_SENSOR_ID_BY_SOURCE = {
@@ -185,10 +185,12 @@ local function runTests()
         end
     end
 
+    local existing_set, dup_set = scanModelSensors()
+
     -- is exist in etx?
     for i = 1, #sensorIds do
         local name = sensorIds[i]
-        local exist_in_etx = tools.isSensorExist(name)
+        local exist_in_etx = existing_set[name] == true
         testState.sensors[i].exist_in_etx = exist_in_etx
 
         log("run_tests: sensor=%s exist_in_etx=%s", name, tostring(exist_in_etx))
@@ -198,7 +200,6 @@ local function runTests()
     end
 
     -- is unique model? (not duplicated)
-    local dup_set = buildDuplicateSet()
     for i = 1, #sensorIds do
         local name = sensorIds[i]
         if dup_set[name] then

@@ -85,11 +85,13 @@ M.build_ui = function(wgt)
     -- RX Battery
     local bVolt = pMain:box({x=5*lvSCALE, y=100*lvSCALE})
     bVolt:label({text="RX Battery", x=0, y=0, font=FS.FONT_6, color=titleGreyColor})
-    bVolt:label({text=function() return string.format("%.02fv", wgt.values.vbec) end , x=0, y=12*lvSCALE, font=FS.FONT_16 ,color=txtColor})
+    bVolt:label({text=function() return string.format("%.02fv", wgt.values.rx_batt) end , x=0, y=12*lvSCALE, font=FS.FONT_16 ,color=txtColor})
+    -- dark red background on low rx battery, the fill alone is too small to see
+    local rxBgColor = function() return wgt.values.rx_batt_color == RED and lcd.RGB(0x70, 0, 0) or GREY end
     lib_blackbox_horz.build_ui(bVolt, wgt,
-        {x=0, y=48*lvSCALE,w=110*lvSCALE,h=25*lvSCALE,segments_w=20, color=WHITE, bg_color=GREY, cath_w=10, cath_h=8, segments_h=20, cath=true, fence_thickness=1},
-        function(wgt) return wgt.values.vbec_percent end,
-        function(wgt) return wgt.values.cellColor end
+        {x=0, y=48*lvSCALE,w=110*lvSCALE,h=25*lvSCALE,segments_w=20, color=WHITE, bg_color=rxBgColor, cath_w=10, cath_h=8, segments_h=20, cath=true, fence_thickness=1},
+        function(wgt) return wgt.values.rx_batt_percent end,
+        function(wgt) return wgt.values.rx_batt_color end
     )
 
 
@@ -170,9 +172,12 @@ M.build_ui = function(wgt)
     })
 
     -- status bar
+    -- red alert on the rx battery item, same condition as the rx battery bar
+    local isRxLow = function() return wgt.values.rx_batt_color == RED end
+    local rxAlert = {isWarn=isRxLow, isAlert=isRxLow}
     wgt.statusbar.init(wgt, "Shmuely", {
         {name="LQ-:",   ftxt=function() return string.format("LQ: %s/%s%%",         wgt.values.link_rqly,   wgt.values.link_rqly_min) end, color=GREEN, sensor=wgt.tlmEngine.sensorTable.link_rqly  },
-        {name="RxBat-:",ftxt=function() return string.format("RxBat: %0.2f/%0.2fV", wgt.values.vbec,        wgt.values.vbec_min     ) end, color=GREEN, sensor=wgt.tlmEngine.sensorTable.vbec },
+        {name="RxBat-:",ftxt=function() return string.format("RxBat: %0.2f/%0.2fV", wgt.values.rx_batt,     wgt.values.rx_batt_min  ) end, color=GREEN, sensor=rxAlert },
         {name="TPwr+:", ftxt=function() return string.format("TPwr+: %smw",         wgt.values.link_tx_power_max                    ) end, sensor=wgt.tlmEngine.sensorTable.link_tx_power},
         {name="Thr+:",  ftxt=function() return string.format("Thr+: %s%%",          wgt.values.thr_max                              ) end, sensor=wgt.tlmEngine.sensorTable.throttle_percent},
     })

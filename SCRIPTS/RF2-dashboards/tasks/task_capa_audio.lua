@@ -45,10 +45,17 @@ M.run = function(wgt, curr_dashboard)
         return 0
     end
     local new_capa = wgt.values.capaPercent
-    if new_capa == 0 then
+    if new_capa <= 0 then
         return 0
     end
     local new_capa_parted = math.ceil(new_capa / 10) * 10
+    if new_capa_parted > last_capa_perc_parted then
+        -- capacity went up (new battery) - re-arm announcements
+        log("audio for capacity - capacity increased, reset: %s -> %s", last_capa_perc_parted, new_capa_parted)
+        last_capa_perc_parted = new_capa_parted
+        last_capa_anounce = 0
+        return 0
+    end
     -- log("audio for capacity: last=%s new=%s", last_capa_perc_parted, new_capa_parted)
     if new_capa_parted < last_capa_perc_parted then
         last_capa_perc_parted = new_capa_parted
