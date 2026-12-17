@@ -5,6 +5,15 @@ All notable changes to RF2-dashboard will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.24] - 2026-12
+
+### Added
+- dashboards in full-screen: TX battery voltage in the top bar, with orange/red warning colors based on transmitter battery settings
+- Sensor Diagnostics: added to the full-screen dashboard top bar for quick access, with a back button to return to the dashboard
+
+### Changed
+- Full-screen top bar height increased for additional controls
+
 ## [2.2.23] - 2026-12
 
 ### Added

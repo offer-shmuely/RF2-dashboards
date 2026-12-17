@@ -8,8 +8,8 @@ local M = {
         }},
         {"guiStylePost" , CHOICE, 3 , {
             "Same as Flight Dashboard",
-            "Summary 1",
-            "Summary 2",
+            "Post Flight Summary 1",
+            "Post Flight Summary 2",
         }},
         {"enableAudio"     , BOOL  ,   1         }, -- 0=disable audio announcements, 1=enable audio announcements
         {"showTotalVoltage", BOOL  ,   0         }, -- 0=Show as average Lipo cell level, 1=show the total voltage (voltage as is)

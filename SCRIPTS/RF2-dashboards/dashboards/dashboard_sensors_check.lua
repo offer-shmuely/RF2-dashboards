@@ -310,6 +310,7 @@ M.build_ui = function(wgt)
     local pg = lvgl.page({
         title="Sensor Diagnostics",
         subtitle=app_name,
+        back=function() wgt.close_diag() end,
         icon="/SCRIPTS/RF2-dashboards/img/rf2_logo.png",
     })
 

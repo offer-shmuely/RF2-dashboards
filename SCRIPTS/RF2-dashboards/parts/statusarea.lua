@@ -105,7 +105,7 @@ M.build_ui = function(parentBox, wgt)
     area_height = NUM_ROWS * row_h
 
     -- anchored to the bottom of the screen, spans the full width
-    local bStatusArea = parentBox:box({x=0, y=wgt.zone.h-area_height -5, w=wgt.zone.w, h=area_height})
+    local bStatusArea = parentBox:box({x=0, y=wgt.zone.h-wgt.selfTopbarHeight*lvSCALE-area_height-5, w=wgt.zone.w, h=area_height})
 
     -- -- dev name, top-right corner of the screen
     -- parentBox:label({

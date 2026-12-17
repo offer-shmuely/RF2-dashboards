@@ -47,11 +47,17 @@ M.build_ui = function(wgt)
     lvgl.rectangle({x=0, y=0, w=LCD_W, h=LCD_H, color=lvgl2.RGB(0x111111), filled=true})
 
     -- top bar
-    lvgl.box({x=0, y=0, w=LCD_W*lvSCALE, h=40*lvSCALE, visible=function() return wgt.isNeedTopbar end,
+    lvgl.box({x=0, y=0, w=LCD_W*lvSCALE, h=wgt.selfTopbarHeight*lvSCALE, visible=function() return wgt.isNeedTopbar end,
         children={
-            {type="rectangle", x=0, y=0, w=LCD_W*lvSCALE, h=40*lvSCALE, color=DARKGREY, filled=true},
+            {type="rectangle", x=0, y=0, w=LCD_W*lvSCALE, h=wgt.selfTopbarHeight*lvSCALE, color=DARKGREY, filled=true},
             {type="label", x=60*lvSCALE, y=2*lvSCALE, font=FS.FONT_16, color=txtColor, text=function() return wgt.values.craft_name end},
+            {type="label", x=LCD_W-100*lvSCALE, y=2*lvSCALE, w=96*lvSCALE, align=RIGHT, font=FS.FONT_8,
+                color=function() return wgt.values.tx_volt_color end,
+                text=function() return string.format("TxBatt %.1fV", wgt.values.tx_volt) end},
             {type="image", x=0, y=0, w=45*lvSCALE, h=45*lvSCALE, file="/SCRIPTS/RF2-dashboards/img/rf2_logo.png"},
+            {type="button", x=LCD_W-230*lvSCALE, y=4*lvSCALE, w=110*lvSCALE, h=32*lvSCALE, text="Sensors",
+                visible=function() return wgt.is_fullscreen == true end,
+                press=function() wgt.open_diag() end},
         }
     })
 

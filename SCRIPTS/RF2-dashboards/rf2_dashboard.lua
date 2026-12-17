@@ -14,7 +14,7 @@
 ---- #########################################################################
 
 local app_name = "RF2-dashboards"
-local app_ver = "2.2.23"
+local app_ver = "2.2.24"
 
 local baseDir = "/SCRIPTS/RF2-dashboards"
 local inSimu = string.sub(select(2, getVersion()), -4) == "simu"
@@ -166,7 +166,13 @@ local function formatTime(wgt, t1)
     return time_str, isNegative
 end
 
+local SENSORS_CHK_FILE = "dashboard_sensors_check.lua"
+
 local function build_ui(wgt, file_name)
+    if wgt.show_diag then
+        file_name = SENSORS_CHK_FILE
+        if curr_dashboard_file == SENSORS_CHK_FILE then return end -- keep test results on flight-state rebuilds
+    end
     curr_dashboard_file = file_name
     curr_dashboard = assert(loadScript(baseDir .. "/dashboards/" .. file_name, "btd")(m_log.info, app_name, baseDir, wgt.tools, wgt.statusbar, inSimu))
     if curr_dashboard == nil then
@@ -352,6 +358,19 @@ local function updateRxBattery(wgt)
     wgt.values.rx_batt_color   = color
 end
 
+local function updateTxVoltage(wgt)
+    local v = getValue("tx-voltage") or 0
+    local warnV = getGeneralSettings().battWarn or 0
+    wgt.values.tx_volt = v
+    if warnV > 0 and v < warnV then
+        wgt.values.tx_volt_color = RED
+    elseif warnV > 0 and v < warnV + 0.3 then
+        wgt.values.tx_volt_color = ORANGE
+    else
+        wgt.values.tx_volt_color = wgt.options.textColor
+    end
+end
+
 local function updateBecVoltage(wgt)
     wgt.values.vbec     = wgt.tlmEngine.value(wgt.tlmEngine.sensorTable.vbec)
     wgt.values.vbec_min = wgt.tlmEngine.valueMin(wgt.tlmEngine.sensorTable.vbec)
@@ -488,6 +507,8 @@ local function update(wgt, options)
         vbec = -1,
         vbec_min = -1,
         vbec_percent = -1,
+        tx_volt = -1,
+        tx_volt_color = WHITE,
         rx_batt = -1,
         rx_batt_min = -1,
         rx_batt_percent = -1,
@@ -530,7 +551,7 @@ local function update(wgt, options)
     }
 
     wgt.isNeedTopbar = (wgt.zone.w == LCD_W and wgt.zone.h == LCD_H)
-    wgt.selfTopbarHeight = wgt.isNeedTopbar and 40 or 0
+    wgt.selfTopbarHeight = wgt.isNeedTopbar and 45 or 0
 
     dashboard_file_name = dashboard_styles[wgt.options.guiStyle] or default_dashboard_style
     dashboard_post_file_name = dashboard_post_styles[wgt.options.guiStylePost] or dashboard_post_styles_default
@@ -542,8 +563,17 @@ local function update(wgt, options)
     end
 
 
-    if lvgl.isFullScreen() then
-        dashboard_file_name = "dashboard_app_mode.lua"
+    wgt.is_fullscreen = lvgl.isFullScreen()
+    wgt.show_diag = false
+    wgt.ui_request = nil
+    -- UI switch is deferred to refresh(), not done inside a button callback
+    wgt.open_diag = function()
+        wgt.show_diag = true
+        wgt.ui_request = SENSORS_CHK_FILE
+    end
+    wgt.close_diag = function()
+        wgt.show_diag = false
+        wgt.ui_request = (wgt.tlmEngine.is_post_flight and dashboard_post_file_name) or dashboard_file_name
     end
 
     -- wgt.options = options
@@ -608,6 +638,7 @@ local function background(wgt)
     updateCapa(wgt)
     updateBecVoltage(wgt)
     updateRxBattery(wgt)
+    updateTxVoltage(wgt)
     updateThr(wgt)
     updateTemperature(wgt)
     updateImage(wgt)
@@ -634,6 +665,12 @@ end
 
 local function refresh(wgt, event, touchState)
     if (wgt == nil) then return end
+
+    if wgt.ui_request ~= nil then
+        local file = wgt.ui_request
+        wgt.ui_request = nil
+        build_ui(wgt, file)
+    end
 
     background(wgt)
 
